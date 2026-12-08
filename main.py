@@ -1,6 +1,8 @@
 import json
 from os.path import dirname, abspath, join
-from fastapi import FastAPI
+from typing import List
+
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -34,6 +36,22 @@ def countries():
 @app.get('/countries/{country}/{city}/{month}')
 def monthly_average(country: str, city: str, month: str):
     return data[country][city][month]
+
+
+@app.get('/regions/{region}')
+def region_cities(region: str) -> List[str]:
+    """
+    Return the city names for a requested region.
+    """
+    if region not in data:
+        raise HTTPException(status_code=404, detail="Region not found")
+    return list(data[region].keys())
+
+
+@app.get('/regions/{region}/{city}/{month}')
+def region_monthly_average(region: str, city: str, month: str):
+    return data[region][city][month]
+
 
 # Generate the OpenAPI schema:
 openapi_schema = app.openapi()
